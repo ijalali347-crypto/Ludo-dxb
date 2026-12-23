@@ -31,21 +31,24 @@ label{font-size:13px;font-weight:800;color:#c7d0ff}.note{color:#c7d0ff;font-size
 .token.movable{animation:pulse .65s infinite alternate;z-index:9}.token.movable:before{content:"";position:absolute;inset:-22%;border:3px solid #ffe259;border-radius:50%;animation:ring .65s infinite alternate}
 @keyframes pulse{from{margin-top:0}to{margin-top:-7px}}@keyframes ring{from{transform:scale(.85);opacity:.6}to{transform:scale(1.12);opacity:1}}
 #controls{display:flex;align-items:center;gap:12px;padding:8px 2px}
-#dice{width:74px;height:74px;border-radius:18px;background:#fff;color:#111;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:12px;place-items:center;box-shadow:0 7px 0 #94a3b8;flex:none;cursor:pointer;border:0}
-#dice.rolling{animation:shake .45s}@keyframes shake{20%{transform:rotate(14deg) translateY(-7px)}50%{transform:rotate(-12deg)}80%{transform:rotate(8deg) translateY(-4px)}}
+#diceWrap{display:flex;gap:8px;flex:none}.die{width:74px;height:74px;border-radius:18px;background:#fff;color:#111;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:12px;place-items:center;box-shadow:0 7px 0 #94a3b8;flex:none;cursor:pointer;border:0}
+.die.rolling{animation:shake .45s}.die.selected{outline:4px solid #ffe259;outline-offset:2px}.die.used{opacity:.35}.die:disabled{cursor:default}@keyframes shake{20%{transform:rotate(14deg) translateY(-7px)}50%{transform:rotate(-12deg)}80%{transform:rotate(8deg) translateY(-4px)}}
 #status{flex:1;font-weight:900;line-height:1.3}#status small{display:block;color:#c7d0ff;font-weight:700;margin-top:3px}
 #rollBtn{padding:16px 20px;font-size:18px}
 .pip{width:13px;height:13px;border-radius:50%;background:#111}.emojis{display:flex;gap:6px}.emojis button{flex:1;font-size:22px;padding:7px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
 #toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:rgba(5,10,35,.94);border:2px solid #ffe259;padding:13px 18px;border-radius:18px;font-size:21px;font-weight:900;z-index:50;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}#toast.show{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(3,6,25,.82);display:grid;place-items:center;z-index:40;padding:18px}.modal .card{max-width:430px;width:100%;text-align:center;background:#16225a}
 .code{font-size:42px;letter-spacing:8px;font-weight:1000;background:#fff;color:#10204d;border-radius:16px;padding:12px;margin:12px 0}
-a{color:#8ee7ff}footer{font-size:11px;color:#93a2dd;text-align:center}
-@media(max-height:700px){#board{width:min(96vw,46dvh)}#dice{width:60px;height:60px;font-size:38px}header img{width:32px;height:32px}}
+#diceWrap.two .die{width:62px;height:62px;padding:10px}.pip{width:11px;height:11px}a{color:#8ee7ff}footer{font-size:11px;color:#93a2dd;text-align:center}
+@media(max-height:700px){#board{width:min(96vw,46dvh)}.die{width:58px;height:58px}header img{width:32px;height:32px}}
 </style></head><body>
 <div id="app">
-<header><img src="icon.svg" alt=""><h1>Ludo DXB<small>by ÍBRÀHÎM JÀLÁLÎ · no money, just fun</small></h1><span class="pill">v2</span><button class="pill" id="soundBtn">🔊</button></header>
+<header><img src="icon.svg" alt=""><h1>Ludo DXB<small>by ÍBRÀHÎM JÀLÁLÎ · no money, just fun</small></h1><span class="pill">v3</span><button class="pill" id="soundBtn">🔊</button></header>
 
 <section id="menu" class="screen">
+ <div class="card"><h2 style="margin:2px 0">🎲 Dice</h2><label>Choose before the game</label>
+  <div class="seg" id="diceSeg"><button data-d="1" class="on">1 Dice</button><button data-d="2">2 Dice</button></div>
+  <p class="note" id="diceNote">Classic game with one die.</p></div>
  <div class="card"><h2 style="margin:2px 0">▶ Quick Play</h2><p class="note">Play with real players when they are online. Clearly labelled <b>Bots</b> fill empty seats. No fake humans.</p>
  <button class="bigbtn" id="quickBtn">⚡ QUICK PLAY ONLINE</button><p class="note" id="quickStatus"></p></div>
  <div class="card"><h2 style="margin:2px 0">👨‍👩‍👧‍👦 Online Room</h2>
@@ -57,19 +60,20 @@ a{color:#8ee7ff}footer{font-size:11px;color:#93a2dd;text-align:center}
   <div id="seatSetup"></div><button class="bigbtn" id="localBtn">START GAME</button>
   <p class="note">Play pass-and-play with friends, or set any seat to Computer/Bot.</p></div>
  <div class="card"><h3>How to play</h3><p class="note">🎲 Roll a 6 to move a token out. Land on another token to capture it! ⭐ is a safe square. Be first to bring all 4 tokens to the centre home. Rolling a 6, capturing, or reaching home gives an extra turn.</p>
+ <p class="note"><b>2 Dice mode:</b> roll both dice and use each number separately, in any order — tap a die, then tap a glowing token. You cannot add the two numbers together. Each 6 can bring one token out. If either die is a 6 (including double 6), you roll again after using both dice. Three rolls in a row containing a 6 skips your turn.</p>
  <p class="note"><a href="privacy.html">Privacy Policy</a> · Free game · No gambling · No real money</p></div>
 </section>
 
 <section id="lobby" class="screen hidden"><div class="card"><h2>Online Lobby</h2><div class="code" id="roomCode">------</div>
 <button class="btn primary" id="shareBtn" style="width:100%">📤 Share Room Code</button><div id="lobbySeats"></div>
-<p class="note" id="lobbyNote">Waiting for players…</p><button class="bigbtn hidden" id="startOnlineBtn">START GAME (Bots fill empty seats)</button>
+<p class="note" id="lobbyDice"></p><p class="note" id="lobbyNote">Waiting for players…</p><button class="bigbtn hidden" id="startOnlineBtn">START GAME (Bots fill empty seats)</button>
 <button class="btn" id="leaveLobbyBtn" style="width:100%">Leave</button></div></section>
 
 <section id="game" class="hidden"><div id="players"></div><div id="boardWrap"><div id="board"></div></div>
-<div id="controls"><button id="dice" aria-label="Dice">⚀</button><div id="status">Ready<small>Tap Roll</small></div><button class="btn primary" id="rollBtn">🎲 ROLL</button></div>
+<div id="controls"><div id="diceWrap"><button class="die" id="dice" aria-label="Die 1"></button><button class="die hidden" id="dice2" aria-label="Die 2"></button></div><div id="status">Ready<small>Tap Roll</small></div><button class="btn primary" id="rollBtn">🎲 ROLL</button></div>
 <div class="emojis" id="emojis"><button>😂</button><button>👏</button><button>😮</button><button>🔥</button><button>👍</button><button>🎉</button></div>
 <div class="row" style="margin-top:7px"><button class="btn" id="menuBtn">🏠 Menu</button><button class="btn" id="restartBtn">↻ Restart</button></div></section>
-<footer>Ludo DXB v2 · Original game · Bots are labelled BOT</footer>
+<footer>Ludo DXB v3 · Original game · Bots are labelled BOT</footer>
 </div><div id="toast"></div><div id="winModal" class="modal hidden"><div class="card"><div style="font-size:64px">🏆</div><h2 id="winTitle"></h2><p class="note" id="winText"></p><button class="bigbtn" id="againBtn">PLAY AGAIN</button><button class="btn" id="winMenuBtn" style="width:100%">Menu</button></div></div>
 
 <script>
@@ -80,6 +84,7 @@ const PATH=[[6,1],[6,2],[6,3],[6,4],[6,5],[5,6],[4,6],[3,6],[2,6],[1,6],[0,6],[0
 const START=[0,13,26,39], SAFE=new Set([0,8,13,21,26,34,39,47]);
 const HOME=[[[7,1],[7,2],[7,3],[7,4],[7,5]],[[1,7],[2,7],[3,7],[4,7],[5,7]],[[7,13],[7,12],[7,11],[7,10],[7,9]],[[13,7],[12,7],[11,7],[10,7],[9,7]]];
 const YARDS=[[0,0],[0,9],[9,9],[9,0]];
+let diceCountSetting=1;
 let playerCount=4, seatTypes=["human","bot","bot","bot"];
 let G=null, soundOn=true, audio=null;
 let online={mode:null,peer:null,conns:[],hostConn:null,isHost:false,code:"",mySeat:-1,quick:false,quickTimer:null};
@@ -131,11 +136,19 @@ function render(){
  }));
  $("players").innerHTML=G.players.map((pl,p)=>pl.active?`<div class="player ${G.turn===p&&!G.over?'turn':''}"><span class="dot" style="background:${COLORS[p].hex};width:18px;height:18px"></span>${pl.name} <small>${pl.type==="bot"&&!pl.name.includes("BOT")?"BOT":pl.type==="remote"?"ONLINE":""} ${"🏠".repeat(G.tokens[p].filter(x=>x>=56).length)}${G.ranks.includes(p)?" 🏆"+(G.ranks.indexOf(p)+1):""}</small></div>`:"").join("");
  const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
- $("dice").innerHTML=Array.from({length:9},(_,i)=>pips[G.dice||1].includes(i)?'<span class="pip"></span>':'<span></span>').join("");
+ const shown=G.rolled&&G.rolled.length?G.rolled:[G.dice||1];
+ $("diceWrap").classList.toggle("two",G.diceCount===2);
+ [$("dice"),$("dice2")].forEach((el,i)=>{
+   el.classList.toggle("hidden",G.diceCount!==2&&i===1);
+   el.innerHTML=Array.from({length:9},(_,j)=>pips[shown[i]||1].includes(j)?'<span class="pip"></span>':'<span></span>').join("");
+   el.classList.toggle("selected",G.phase==="move"&&G.diceValues[G.selectedDie]!==undefined&&shown[i]===G.diceValues[G.selectedDie]&&i===(G.rolledIndex?G.rolledIndex[G.selectedDie]:i));
+   el.classList.toggle("used",G.phase==="move"&&!(G.rolledIndex||[]).includes(i)&&!!G.rolled.length);
+   el.disabled=!(G.phase==="move"&&isMyTurn()&&(G.rolledIndex||[]).includes(i));
+ });
  let cur=G.players[G.turn];
- $("status").innerHTML=G.over?"Game over":`${cur.name}'s turn<small>${G.phase==="roll"?"Roll the dice":G.phase==="move"?"Tap a glowing token":"…"}</small>`;
+ let moveHint=G.diceCount===2?`Use ${G.diceValues.join(" and ")} separately — tap a die, then a glowing token`:"Tap a glowing token";
+ $("status").innerHTML=G.over?"Game over":`${cur.name}'s turn<small>${G.phase==="roll"?(G.diceCount===2?"Roll both dice":"Roll the dice"):G.phase==="move"?moveHint:"…"}</small>`;
  $("rollBtn").disabled=!(G.phase==="roll"&&isMyTurn()&&cur.type!=="bot");
- $("dice").disabled=$("rollBtn").disabled;
 }
 function isMyTurn(){
  if(!G||G.over)return false;
@@ -145,19 +158,24 @@ function isMyTurn(){
 function canHumanMove(p,t){return G&&G.phase==="move"&&G.turn===p&&isMyTurn()&&movable(p).includes(t)}
 
 /* ---------- game logic ---------- */
-function newGame(players){
- G={players,tokens:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:players.findIndex(p=>p.active),dice:0,phase:"roll",ranks:[],over:false,sixes:0};
+function newGame(players,diceCount){
+ G={players,tokens:[[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1],[-1,-1,-1,-1]],turn:players.findIndex(p=>p.active),dice:0,diceCount:diceCount===2?2:1,diceValues:[],rolled:[],rolledIndex:[],selectedDie:0,extraPending:false,phase:"roll",ranks:[],over:false,sixes:0};
  show("game");$("winModal").classList.add("hidden");render();maybeBot();
 }
-function movable(p){
- if(!G||!G.dice)return[];
+function movable(p,value){
+ const v=value===undefined?G.dice:value;
+ if(!G||!v)return[];
  let out=[];
  G.tokens[p].forEach((pos,t)=>{
    if(pos>=56)return;
-   if(pos===-1){if(G.dice===6&&!isBlocked(p,0))out.push(t)}
-   else if(pos+G.dice<=56&&!pathBlocked(p,pos,pos+G.dice))out.push(t);
+   if(pos===-1){if(v===6&&!isBlocked(p,0))out.push(t)}
+   else if(pos+v<=56&&!pathBlocked(p,pos,pos+v))out.push(t);
  });
  return out;
+}
+function selectDie(i){
+ if(!G||G.phase!=="move"||i<0||i>=G.diceValues.length)return;
+ G.selectedDie=i;G.dice=G.diceValues[i];render();
 }
 function isBlocked(p,targetPos){
  if(targetPos>50)return false; let gi=(START[p]+targetPos)%52; if(SAFE.has(gi))return false;
@@ -167,66 +185,93 @@ function isBlocked(p,targetPos){
  return false}
 function pathBlocked(p,from,to){for(let x=from+1;x<=Math.min(to,50);x++)if(isBlocked(p,x))return true;return false}
 function globalIdx(p,pos){return pos>=0&&pos<=50?(START[p]+pos)%52:-1}
-function doRoll(value){
+function doRoll(values){
  if(!G||G.phase!=="roll"||G.over)return;
- G.dice=value||(1+Math.floor(Math.random()*6));
- snd("dice");$("dice").classList.remove("rolling");void $("dice").offsetWidth;$("dice").classList.add("rolling");
- G.sixes=G.dice===6?G.sixes+1:0;
- if(G.sixes>=3){toast("Three 6s! Turn skipped 😅");G.sixes=0;G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(false),900);return}
- let moves=movable(G.turn);
- if(!moves.length){toast(`${G.players[G.turn].name}: ${G.dice} — no move available`);G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(G.dice===6),1000);return}
+ let vals=Array.isArray(values)?values.slice(0,G.diceCount):(values?[values]:Array.from({length:G.diceCount},()=>1+Math.floor(Math.random()*6)));
+ while(vals.length<G.diceCount)vals.push(1+Math.floor(Math.random()*6));
+ G.rolled=vals.slice();G.diceValues=vals.slice();G.rolledIndex=vals.map((_,i)=>i);G.selectedDie=0;G.dice=vals[0];
+ G.extraPending=vals.includes(6);
+ snd("dice");[$("dice"),$("dice2")].forEach(el=>{el.classList.remove("rolling");void el.offsetWidth;el.classList.add("rolling")});
+ G.sixes=vals.includes(6)?G.sixes+1:0;
+ if(G.sixes>=3){toast("Three rolls with a 6! Turn skipped 😅");G.sixes=0;G.diceValues=[];G.rolledIndex=[];G.extraPending=false;G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(false),900);return}
+ if(G.diceCount===2&&vals[0]===6&&vals[1]===6)toast("Double 6! 🎲🎲 Extra roll after your moves");
+ let anyMove=vals.some(v=>movable(G.turn,v).length);
+ if(!anyMove){toast(`${G.players[G.turn].name}: ${vals.join(" + ")} — no move available`);G.diceValues=[];G.rolledIndex=[];G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(G.extraPending),1000);return}
+ // select first die that can move
+ let first=vals.findIndex(v=>movable(G.turn,v).length);
+ G.selectedDie=first;G.dice=vals[first];
  G.phase="move";render();broadcast();
  if(G.players[G.turn].type==="bot")setTimeout(botMove,650);
- else if(moves.length===1&&online.mode!=="online")setTimeout(()=>{if(G&&G.phase==="move")doMove(G.turn,moves[0])},450);
+ else if(online.mode!=="online"){
+   let options=[];vals.forEach((v,i)=>movable(G.turn,v).forEach(t=>options.push([i,t])));
+   if(options.length===1)setTimeout(()=>{if(G&&G.phase==="move"){selectDie(options[0][0]);doMove(G.turn,options[0][1])}},450);
+ }
 }
 function doMove(p,t){
  if(!G||G.phase!=="move"||G.turn!==p||!movable(p).includes(t))return;
- let extra=G.dice===6, pos=G.tokens[p][t];
- let target=pos===-1?0:pos+G.dice;
+ let used=G.dice, pos=G.tokens[p][t];
+ let target=pos===-1?0:pos+used;
  G.tokens[p][t]=target;snd("move");
- // capture
  if(target<=50){
    let gi=globalIdx(p,target);
    if(!SAFE.has(gi)){
      for(let q=0;q<4;q++){if(q===p||!G.players[q].active)continue;
-       G.tokens[q].forEach((qp,qt)=>{if(qp>=0&&qp<=50&&globalIdx(q,qp)===gi){G.tokens[q][qt]=-1;extra=true;snd("capture");toast(`💥 ${G.players[p].name} captured ${G.players[q].name}'s token!`)}})}
+       G.tokens[q].forEach((qp,qt)=>{if(qp>=0&&qp<=50&&globalIdx(q,qp)===gi){G.tokens[q][qt]=-1;G.extraPending=true;snd("capture");toast(`💥 ${G.players[p].name} captured ${G.players[q].name}'s token!`)}})}
    }
  }
- if(target===56){extra=true;snd("home");toast(`🏠 ${G.players[p].name}'s token is HOME!`)}
- G.dice=0;G.phase="wait";render();broadcast();
- // win / rank
+ if(target===56){G.extraPending=true;snd("home");toast(`🏠 ${G.players[p].name}'s token is HOME!`)}
+ // consume the selected die
+ G.diceValues.splice(G.selectedDie,1);G.rolledIndex.splice(G.selectedDie,1);
+ G.phase="wait";render();broadcast();
  if(G.tokens[p].every(x=>x>=56)&&!G.ranks.includes(p)){
-   G.ranks.push(p);snd("win");
+   G.ranks.push(p);snd("win");G.diceValues=[];G.rolledIndex=[];
    let remaining=G.players.map((pl,i)=>pl.active&&!G.ranks.includes(i)?i:-1).filter(i=>i>=0);
    if(remaining.length<=1){if(remaining.length===1)G.ranks.push(remaining[0]);G.over=true;render();broadcast();showWin();return}
    toast(`🏆 ${G.players[p].name} finished!`);
+   setTimeout(()=>nextTurn(false),420);return;
  }
- setTimeout(()=>nextTurn(extra),420);
+ if(G.diceValues.length){
+   // one die left: if it cannot move now, it is wasted
+   if(!movable(p,G.diceValues[0]).length){
+     toast(`${G.diceValues[0]} — no move available`);
+     G.diceValues=[];G.rolledIndex=[];render();broadcast();
+     setTimeout(()=>nextTurn(G.extraPending),650);return;
+   }
+   G.selectedDie=0;G.dice=G.diceValues[0];G.phase="move";render();broadcast();
+   if(G.players[p].type==="bot")setTimeout(botMove,600);
+   else if(online.mode!=="online"&&movable(p).length===1){let only=movable(p)[0];setTimeout(()=>{if(G&&G.phase==="move")doMove(p,only)},450)}
+   return;
+ }
+ setTimeout(()=>nextTurn(G.extraPending),420);
 }
 function nextTurn(extra){
  if(!G||G.over)return;
  if(!extra){G.sixes=0;do{G.turn=(G.turn+1)%4}while(!G.players[G.turn].active||G.ranks.includes(G.turn))}
- G.phase="roll";G.dice=0;render();broadcast();maybeBot();
+ G.phase="roll";G.dice=0;G.diceValues=[];G.rolled=[];G.rolledIndex=[];G.selectedDie=0;G.extraPending=false;render();broadcast();maybeBot();
 }
 function maybeBot(){if(G&&!G.over&&G.phase==="roll"&&G.players[G.turn].type==="bot"&&(online.mode!=="online"||online.isHost))setTimeout(()=>{if(G&&G.phase==="roll"&&G.players[G.turn].type==="bot")doRoll()},750)}
 function botMove(){
  if(!G||G.phase!=="move")return;
- let p=G.turn,moves=movable(p);if(!moves.length)return;
- let best=moves[0],bestScore=-1e9;
- moves.forEach(t=>{
-   let pos=G.tokens[p][t],target=pos===-1?0:pos+G.dice,score=Math.random()*4+target;
+ let p=G.turn,best=null,bestScore=-1e9;
+ G.diceValues.forEach((v,di)=>{
+  movable(p,v).forEach(t=>{
+   let pos=G.tokens[p][t],target=pos===-1?0:pos+v,score=Math.random()*4+target;
    if(pos===-1)score+=35;
    if(target===56)score+=60;
    if(target>=51)score+=25;
    if(target<=50){let gi=globalIdx(p,target);if(SAFE.has(gi))score+=22;
      for(let q=0;q<4;q++){if(q!==p&&G.players[q].active)G.tokens[q].forEach(qp=>{if(qp>=0&&qp<=50&&globalIdx(q,qp)===gi&&!SAFE.has(gi))score+=70})}}
-   if(score>bestScore){bestScore=score;best=t}
+   if(score>bestScore){bestScore=score;best=[di,t]}
+  });
  });
- doMove(p,best);
+ if(!best){ // no die can move (should be pruned earlier) — end turn safely
+   G.diceValues=[];G.rolledIndex=[];G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(G.extraPending),500);return;
+ }
+ selectDie(best[0]);doMove(p,best[1]);
 }
 function tokenTap(p,t){
  if(!canHumanMove(p,t))return;
- if(online.mode==="online"&&!online.isHost){sendHost({type:"move",token:t});return}
+ if(online.mode==="online"&&!online.isHost){sendHost({type:"move",token:t,die:G.dice});return}
  doMove(p,t);
 }
 $("rollBtn").onclick=()=>{
@@ -234,7 +279,15 @@ $("rollBtn").onclick=()=>{
  if(online.mode==="online"&&!online.isHost){sendHost({type:"roll"});return}
  doRoll();
 };
-$("dice").onclick=()=>$("rollBtn").click();
+function dieTap(i){
+ if(G&&G.phase==="move"&&isMyTurn()){
+   let di=(G.rolledIndex||[]).indexOf(i);
+   if(di>=0){selectDie(di);if(!movable(G.turn).length)toast(`No move with ${G.dice} — tap the other die`);return}
+ }
+ $("rollBtn").click();
+}
+$("dice").onclick=()=>dieTap(0);
+$("dice2").onclick=()=>dieTap(1);
 function showWin(){
  let w=G.ranks[0];
  $("winTitle").textContent=`🏆 ${G.players[w].name} wins!`;
@@ -250,16 +303,21 @@ function renderSeatSetup(){
  document.querySelectorAll("[data-seat]").forEach(s=>s.onchange=()=>seatTypes[+s.dataset.seat]=s.value);
 }
 document.querySelectorAll("#countSeg button").forEach(b=>b.onclick=()=>{playerCount=+b.dataset.n;document.querySelectorAll("#countSeg button").forEach(x=>x.classList.toggle("on",x===b));renderSeatSetup()});
+document.querySelectorAll("#diceSeg button").forEach(b=>b.onclick=()=>{
+ diceCountSetting=+b.dataset.d;
+ document.querySelectorAll("#diceSeg button").forEach(x=>x.classList.toggle("on",x===b));
+ $("diceNote").textContent=diceCountSetting===2?"Roll both dice and use each number separately, in any order. The host chooses this for online rooms.":"Classic game with one die.";
+});
 $("localBtn").onclick=()=>{
  online.mode=null;
  let active=playerCount===2?[0,2]:playerCount===3?[0,1,2]:[0,1,2,3];
  let players=[0,1,2,3].map(p=>({active:active.includes(p),type:seatTypes[p],name:seatTypes[p]==="bot"?COLORS[p].name+" BOT":COLORS[p].name}));
- newGame(players);
+ newGame(players,diceCountSetting);
 };
 $("menuBtn").onclick=()=>{leaveOnline();show("menu")};
 $("winMenuBtn").onclick=()=>{$("winModal").classList.add("hidden");leaveOnline();show("menu")};
-$("restartBtn").onclick=()=>{if(online.mode==="online"){toast("Only the host can restart an online game");return}if(G)newGame(G.players)};
-$("againBtn").onclick=()=>{$("winModal").classList.add("hidden");if(G)newGame(G.players)};
+$("restartBtn").onclick=()=>{if(online.mode==="online"){toast("Only the host can restart an online game");return}if(G)newGame(G.players,G.diceCount)};
+$("againBtn").onclick=()=>{$("winModal").classList.add("hidden");if(online.mode==="online"&&!online.isHost){toast("Only the host can restart an online game");return}if(G){newGame(G.players,G.diceCount);broadcast()}};
 $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};
 
 /* ---------- online PeerJS ---------- */
@@ -269,9 +327,9 @@ let lobbyPlayers=[]; // host: [{seat,name,connId}]
 function cleanupPeer(){try{online.conns.forEach(c=>c.close())}catch(e){}try{online.hostConn&&online.hostConn.close()}catch(e){}try{online.peer&&online.peer.destroy()}catch(e){}online.conns=[];online.hostConn=null;online.peer=null;clearTimeout(online.quickTimer)}
 function leaveOnline(){if(online.mode==="online")cleanupPeer();online.mode=null;online.isHost=false;online.mySeat=-1}
 function createRoom(code,quick){
- cleanupPeer();online.mode="online";online.isHost=true;online.code=code;online.mySeat=0;online.quick=!!quick;
+ cleanupPeer();online.mode="online";online.isHost=true;online.code=code;online.mySeat=0;online.quick=!!quick;online.diceCount=diceCountSetting;
  lobbyPlayers=[{seat:0,name:"Red (You)",connId:null}];
- show("lobby");$("roomCode").textContent=code;$("startOnlineBtn").classList.remove("hidden");renderLobby();
+ show("lobby");$("roomCode").textContent=code;$("startOnlineBtn").classList.remove("hidden");$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode";renderLobby();
  if(typeof Peer==="undefined"){$("lobbyNote").textContent="The online library did not load. Check your internet connection.";return}
  online.peer=new Peer(peerId(code));
  online.peer.on("open",()=>{$("lobbyNote").textContent=quick?"Quick Play room is open — waiting for real players, then Bots will fill empty seats.":"Room ready! Send the code to your friends."});
@@ -282,7 +340,7 @@ function createRoom(code,quick){
      if(seat===undefined){conn.send({type:"full"});setTimeout(()=>conn.close(),400);return}
      lobbyPlayers=lobbyPlayers.filter(x=>x.seat!==seat);lobbyPlayers.push({seat,name:COLORS[seat].name+" (Online)",connId:conn.peer});if(G&&G.players[seat]){G.players[seat].type='remote';G.players[seat].name=COLORS[seat].name+' (Online)';render();setTimeout(()=>{try{conn.send(snapshot())}catch(e){}},300)}
      online.conns.push(conn);
-     conn.send({type:"welcome",seat,code});
+     conn.send({type:"welcome",seat,code,diceCount:online.diceCount});
      conn.on("data",d=>hostData(conn,seat,d));
      conn.on("close",()=>{online.conns=online.conns.filter(c=>c!==conn);
        if(G&&!G.over){let lp=lobbyPlayers.find(x=>x.connId===conn.peer);if(lp){lp.disconnected=true;lp.connId=null}
@@ -317,7 +375,7 @@ function renderLobby(){
    let lp=lobbyPlayers.find(x=>x.seat===p);
    return `<div class="seat"><span class="dot" style="background:${COLORS[p].hex}"></span><b>${lp?lp.name:COLORS[p].name+" — empty (a BOT will fill it)"}</b><span>${lp?"✅":"🤖"}</span></div>`}).join("");
 }
-function broadcastLobby(){online.conns.forEach(c=>{try{c.send({type:"lobby",players:lobbyPlayers.map(x=>({seat:x.seat,name:x.name}))})}catch(e){}})}
+function broadcastLobby(){online.conns.forEach(c=>{try{c.send({type:"lobby",diceCount:online.diceCount,players:lobbyPlayers.map(x=>({seat:x.seat,name:x.name}))})}catch(e){}})}
 function startOnline(){
  if(!online.isHost)return;
  clearTimeout(online.quickTimer);
@@ -326,7 +384,7 @@ function startOnline(){
    if(lp)return{active:true,type:p===0?"human":"remote",name:p===0?"Red (You)":COLORS[p].name+" (Online)"};
    return{active:true,type:"bot",name:COLORS[p].name+" BOT"};
  });
- newGame(players);broadcast();
+ newGame(players,online.diceCount||diceCountSetting);broadcast();
 }
 $("startOnlineBtn").onclick=startOnline;
 $("createBtn").onclick=()=>createRoom(makeCode(),false);
@@ -334,10 +392,10 @@ $("joinShowBtn").onclick=()=>$("joinBox").classList.toggle("hidden");
 $("joinBtn").onclick=()=>{let c=$("joinCode").value.trim().toUpperCase();if(c.length<4){toast("Enter a valid room code");return}joinRoom(c,false)};
 $("leaveLobbyBtn").onclick=()=>{leaveOnline();show("menu")};
 $("shareBtn").onclick=async()=>{
- let text=`Play Ludo DXB with me! Room code: ${online.code}`;
+ let text=`Play Ludo DXB with me! Room code: ${online.code} (${online.diceCount===2?"2 Dice":"1 Dice"} mode)`;
  try{if(navigator.share)await navigator.share({title:"Ludo DXB",text});else{await navigator.clipboard.writeText(text);toast("Code copied 📋")}}catch(e){}
 };
-function snapshot(){return{type:"state",tokens:G.tokens,turn:G.turn,dice:G.dice,phase:G.phase,ranks:G.ranks,over:G.over,
+function snapshot(){return{type:"state",tokens:G.tokens,turn:G.turn,dice:G.dice,diceCount:G.diceCount,diceValues:G.diceValues,rolled:G.rolled,rolledIndex:G.rolledIndex,selectedDie:G.selectedDie,extraPending:G.extraPending,sixes:G.sixes,phase:G.phase,ranks:G.ranks,over:G.over,
  players:G.players.map(p=>({active:p.active,type:p.type,name:p.name}))}}
 function broadcast(){if(online.mode==="online"&&online.isHost&&G)online.conns.forEach(c=>{try{c.send(snapshot())}catch(e){}})}
 function sendHost(d){try{online.hostConn&&online.hostConn.send(d)}catch(e){}}
@@ -346,17 +404,17 @@ function hostData(conn,seat,d){
  if(d.type==="emoji"){toast(`${COLORS[seat].name}: ${d.emoji}`);online.conns.forEach(c=>{try{c.send({type:"emoji",seat,emoji:d.emoji})}catch(e){}});return}
  if(!G||G.turn!==seat)return;
  if(d.type==="roll"&&G.phase==="roll")doRoll();
- if(d.type==="move"&&G.phase==="move")doMove(seat,d.token);
+ if(d.type==="move"&&G.phase==="move"){let di=G.diceValues.indexOf(d.die);if(di>=0)selectDie(di);doMove(seat,d.token)}
 }
 function guestData(d){
  if(!d)return;
- if(d.type==="welcome"){online.mySeat=d.seat;$("lobbyNote").textContent=`You are ${COLORS[d.seat].name}. The host will start the game.`}
+ if(d.type==="welcome"){online.mySeat=d.seat;online.diceCount=d.diceCount===2?2:1;$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode";$("lobbyNote").textContent=`You are ${COLORS[d.seat].name}. The host will start the game.`}
  if(d.type==="full"){$("lobbyNote").textContent="The room is full (4 players)."}
- if(d.type==="lobby"){lobbyPlayers=d.players;renderLobby()}
+ if(d.type==="lobby"){lobbyPlayers=d.players;if(d.diceCount){online.diceCount=d.diceCount;$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode"}renderLobby()}
  if(d.type==="emoji")toast(`${COLORS[d.seat].name}: ${d.emoji}`);
  if(d.type==="state"){
    let first=!G;
-   G={players:d.players,tokens:d.tokens,turn:d.turn,dice:d.dice,phase:d.phase,ranks:d.ranks,over:d.over,sixes:0};
+   G={players:d.players,tokens:d.tokens,turn:d.turn,dice:d.dice,diceCount:d.diceCount===2?2:1,diceValues:d.diceValues||(d.dice?[d.dice]:[]),rolled:d.rolled||(d.dice?[d.dice]:[]),rolledIndex:d.rolledIndex||(d.dice?[0]:[]),selectedDie:d.selectedDie||0,extraPending:!!d.extraPending,phase:d.phase,ranks:d.ranks,over:d.over,sixes:d.sixes||0};
    // my name label
    if(G.players[online.mySeat])G.players[online.mySeat].name=COLORS[online.mySeat].name+" (You)";
    show("game");render();
@@ -381,6 +439,6 @@ $("quickBtn").onclick=()=>{
 
 buildBoard();renderSeatSetup();
 if(location.hash==="#game"){let pl=[0,1,2,3].map(p=>({active:true,type:p===0?"human":"bot",name:p===0?"Red (You)":COLORS[p].name+" BOT"}));newGame(pl);G.tokens=[[0,12,-1,51],[5,-1,20,-1],[30,-1,-1,8],[44,2,-1,-1]];render()}
-window.__ludo={get G(){return G},get online(){return online},createRoom,joinRoom,startOnline,doRoll,doMove};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=2").catch(()=>{});
+window.__ludo={get G(){return G},get online(){return online},createRoom,joinRoom,startOnline,doRoll,doMove,movable,selectDie,newGame,snapshot};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=3").catch(()=>{});
 </script></body></html>
