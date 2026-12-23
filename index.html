@@ -35,7 +35,7 @@ label{font-size:13px;font-weight:800;color:#c7d0ff}.note{color:#c7d0ff;font-size
 .die.rolling{animation:shake .45s}.die.selected{outline:4px solid #ffe259;outline-offset:2px}.die.used{opacity:.35}.die:disabled{cursor:default}@keyframes shake{20%{transform:rotate(14deg) translateY(-7px)}50%{transform:rotate(-12deg)}80%{transform:rotate(8deg) translateY(-4px)}}
 #status{flex:1;font-weight:900;line-height:1.3}#status small{display:block;color:#c7d0ff;font-weight:700;margin-top:3px}
 #rollBtn{padding:16px 20px;font-size:18px}
-.pip{width:13px;height:13px;border-radius:50%;background:#111}.emojis{display:flex;gap:6px}.emojis button{flex:1;font-size:22px;padding:7px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
+.pip{width:13px;height:13px;border-radius:50%;background:#111}.voiceBar{display:flex;align-items:center;gap:8px;margin:8px 0;padding:9px;border-radius:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18)}.voiceBar .btn{padding:10px 12px}.voiceStatus{flex:1;font-size:12px;color:#c7d0ff;font-weight:700;line-height:1.35}.player.speaking,.seat.speaking{outline:3px solid #37e6a0;box-shadow:0 0 0 4px rgba(55,230,160,.25)}.micDot{display:none}.speaking .micDot{display:inline}.emojis{display:flex;gap:6px}.emojis button{flex:1;font-size:22px;padding:7px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08)}
 #toast{position:fixed;left:50%;top:16%;transform:translateX(-50%);background:rgba(5,10,35,.94);border:2px solid #ffe259;padding:13px 18px;border-radius:18px;font-size:21px;font-weight:900;z-index:50;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;text-align:center}#toast.show{opacity:1}
 .modal{position:fixed;inset:0;background:rgba(3,6,25,.82);display:grid;place-items:center;z-index:40;padding:18px}.modal .card{max-width:430px;width:100%;text-align:center;background:#16225a}
 .code{font-size:42px;letter-spacing:8px;font-weight:1000;background:#fff;color:#10204d;border-radius:16px;padding:12px;margin:12px 0}
@@ -43,7 +43,7 @@ label{font-size:13px;font-weight:800;color:#c7d0ff}.note{color:#c7d0ff;font-size
 @media(max-height:700px){#board{width:min(96vw,46dvh)}.die{width:58px;height:58px}header img{width:32px;height:32px}}
 </style></head><body>
 <div id="app">
-<header><img src="icon.svg" alt=""><h1>Ludo DXB<small>by ÍBRÀHÎM JÀLÁLÎ · no money, just fun</small></h1><span class="pill">v3</span><button class="pill" id="soundBtn">🔊</button></header>
+<header><img src="icon.svg" alt=""><h1>Ludo DXB<small>by ÍBRÀHÎM JÀLÁLÎ · no money, just fun</small></h1><span class="pill">v4</span><button class="pill" id="soundBtn">🔊</button></header>
 
 <section id="menu" class="screen">
  <div class="card"><h2 style="margin:2px 0">🎲 Dice</h2><label>Choose before the game</label>
@@ -54,7 +54,7 @@ label{font-size:13px;font-weight:800;color:#c7d0ff}.note{color:#c7d0ff;font-size
  <div class="card"><h2 style="margin:2px 0">👨‍👩‍👧‍👦 Online Room</h2>
   <div class="row"><button class="btn primary" id="createBtn">Create Room</button><button class="btn" id="joinShowBtn">Join Room</button></div>
   <div id="joinBox" class="hidden" style="margin-top:12px"><label>Room code</label><input id="joinCode" maxlength="6" placeholder="ABC123"><button class="bigbtn" id="joinBtn">JOIN</button></div>
-  <p class="note">Send the room code to your friends. The host starts the game, and Bots can fill empty seats. Some mobile networks may block direct connections — try the same Wi-Fi if that happens.</p></div>
+  <p class="note">Send the room code to your friends. The host starts the game, and Bots can fill empty seats. Some mobile networks may block direct connections — try the same Wi-Fi if that happens.</p><p class="note">🎤 <b>Voice chat:</b> in an online room, tap Voice Chat to talk. Your microphone is used only after you tap it and allow permission. Voice goes directly to the other players (peer-to-peer), is not recorded or stored by us, and you can mute or leave voice any time. Only talk with people you trust.</p></div>
  <div class="card"><h2 style="margin:2px 0">📱 This Phone</h2><label>Players</label>
   <div class="seg" id="countSeg"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4" class="on">4</button></div>
   <div id="seatSetup"></div><button class="bigbtn" id="localBtn">START GAME</button>
@@ -66,14 +66,14 @@ label{font-size:13px;font-weight:800;color:#c7d0ff}.note{color:#c7d0ff;font-size
 
 <section id="lobby" class="screen hidden"><div class="card"><h2>Online Lobby</h2><div class="code" id="roomCode">------</div>
 <button class="btn primary" id="shareBtn" style="width:100%">📤 Share Room Code</button><div id="lobbySeats"></div>
-<p class="note" id="lobbyDice"></p><p class="note" id="lobbyNote">Waiting for players…</p><button class="bigbtn hidden" id="startOnlineBtn">START GAME (Bots fill empty seats)</button>
+<div class="voiceBar"><button class="btn primary voiceBtn">🎤 Voice Chat</button><button class="btn voiceMute hidden">🔇 Mute</button><span class="voiceStatus">Voice is off. Tap Voice Chat to talk with online players.</span></div><p class="note" id="lobbyDice"></p><p class="note" id="lobbyNote">Waiting for players…</p><button class="bigbtn hidden" id="startOnlineBtn">START GAME (Bots fill empty seats)</button>
 <button class="btn" id="leaveLobbyBtn" style="width:100%">Leave</button></div></section>
 
 <section id="game" class="hidden"><div id="players"></div><div id="boardWrap"><div id="board"></div></div>
 <div id="controls"><div id="diceWrap"><button class="die" id="dice" aria-label="Die 1"></button><button class="die hidden" id="dice2" aria-label="Die 2"></button></div><div id="status">Ready<small>Tap Roll</small></div><button class="btn primary" id="rollBtn">🎲 ROLL</button></div>
-<div class="emojis" id="emojis"><button>😂</button><button>👏</button><button>😮</button><button>🔥</button><button>👍</button><button>🎉</button></div>
+<div class="voiceBar"><button class="btn primary voiceBtn">🎤 Voice Chat</button><button class="btn voiceMute hidden">🔇 Mute</button><span class="voiceStatus">Voice is off. Tap Voice Chat to talk with online players.</span></div><div class="emojis" id="emojis"><button>😂</button><button>👏</button><button>😮</button><button>🔥</button><button>👍</button><button>🎉</button></div>
 <div class="row" style="margin-top:7px"><button class="btn" id="menuBtn">🏠 Menu</button><button class="btn" id="restartBtn">↻ Restart</button></div></section>
-<footer>Ludo DXB v3 · Original game · Bots are labelled BOT</footer>
+<footer>Ludo DXB v4 · Original game · Bots are labelled BOT</footer>
 </div><div id="toast"></div><div id="winModal" class="modal hidden"><div class="card"><div style="font-size:64px">🏆</div><h2 id="winTitle"></h2><p class="note" id="winText"></p><button class="bigbtn" id="againBtn">PLAY AGAIN</button><button class="btn" id="winMenuBtn" style="width:100%">Menu</button></div></div>
 
 <script>
@@ -87,7 +87,8 @@ const YARDS=[[0,0],[0,9],[9,9],[9,0]];
 let diceCountSetting=1;
 let playerCount=4, seatTypes=["human","bot","bot","bot"];
 let G=null, soundOn=true, audio=null;
-let online={mode:null,peer:null,conns:[],hostConn:null,isHost:false,code:"",mySeat:-1,quick:false,quickTimer:null};
+let online={mode:null,peer:null,conns:[],hostConn:null,isHost:false,code:"",mySeat:-1,quick:false,quickTimer:null,voicePeers:{}};
+let voice={on:false,muted:false,stream:null,calls:{},audios:{},analysers:{},timer:null,ctx:null};
 
 function beep(f=600,t=.09,type="sine",v=.12){if(!soundOn)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();let o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+t);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+t)}catch(e){}}
 function snd(n){if(n==="dice"){beep(220,.06,"square");setTimeout(()=>beep(330,.06,"square"),90)}if(n==="move")beep(520,.07);if(n==="capture"){beep(180,.18,"sawtooth",.16);setTimeout(()=>beep(90,.2,"sawtooth",.14),110)}if(n==="home"){[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*110))}if(n==="win"){[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*150))}}
@@ -134,7 +135,7 @@ function render(){
    el.style.width=g.length>1?"4.4%":"5.7%";
    el.classList.toggle("movable",canHumanMove(p,t));
  }));
- $("players").innerHTML=G.players.map((pl,p)=>pl.active?`<div class="player ${G.turn===p&&!G.over?'turn':''}"><span class="dot" style="background:${COLORS[p].hex};width:18px;height:18px"></span>${pl.name} <small>${pl.type==="bot"&&!pl.name.includes("BOT")?"BOT":pl.type==="remote"?"ONLINE":""} ${"🏠".repeat(G.tokens[p].filter(x=>x>=56).length)}${G.ranks.includes(p)?" 🏆"+(G.ranks.indexOf(p)+1):""}</small></div>`:"").join("");
+ $("players").innerHTML=G.players.map((pl,p)=>pl.active?`<div class="player ${G.turn===p&&!G.over?'turn':''}" data-seat="${p}"><span class="dot" style="background:${COLORS[p].hex};width:18px;height:18px"></span>${pl.name} <span class="micDot">🎤</span> <small>${pl.type==="bot"&&!pl.name.includes("BOT")?"BOT":pl.type==="remote"?"ONLINE":""} ${"🏠".repeat(G.tokens[p].filter(x=>x>=56).length)}${G.ranks.includes(p)?" 🏆"+(G.ranks.indexOf(p)+1):""}</small></div>`:"").join("");
  const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
  const shown=G.rolled&&G.rolled.length?G.rolled:[G.dice||1];
  $("diceWrap").classList.toggle("two",G.diceCount===2);
@@ -325,22 +326,22 @@ function makeCode(){let c="ABCDEFGHJKMNPQRSTUVWXYZ23456789",s="";for(let i=0;i<6
 function peerId(code){return "ludo-dxb-"+code.toLowerCase()}
 let lobbyPlayers=[]; // host: [{seat,name,connId}]
 function cleanupPeer(){try{online.conns.forEach(c=>c.close())}catch(e){}try{online.hostConn&&online.hostConn.close()}catch(e){}try{online.peer&&online.peer.destroy()}catch(e){}online.conns=[];online.hostConn=null;online.peer=null;clearTimeout(online.quickTimer)}
-function leaveOnline(){if(online.mode==="online")cleanupPeer();online.mode=null;online.isHost=false;online.mySeat=-1}
+function leaveOnline(){stopVoice();if(online.mode==="online")cleanupPeer();online.voicePeers={};online.mode=null;online.isHost=false;online.mySeat=-1}
 function createRoom(code,quick){
  cleanupPeer();online.mode="online";online.isHost=true;online.code=code;online.mySeat=0;online.quick=!!quick;online.diceCount=diceCountSetting;
- lobbyPlayers=[{seat:0,name:"Red (You)",connId:null}];
+ lobbyPlayers=[{seat:0,name:"Red (You)",connId:null,peerId:peerId(code)}];online.voicePeers={0:peerId(code)};
  show("lobby");$("roomCode").textContent=code;$("startOnlineBtn").classList.remove("hidden");$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode";renderLobby();
  if(typeof Peer==="undefined"){$("lobbyNote").textContent="The online library did not load. Check your internet connection.";return}
- online.peer=new Peer(peerId(code));
+ online.peer=new Peer(peerId(code));attachVoiceCalls();
  online.peer.on("open",()=>{$("lobbyNote").textContent=quick?"Quick Play room is open — waiting for real players, then Bots will fill empty seats.":"Room ready! Send the code to your friends."});
  online.peer.on("connection",conn=>{
    conn.on("open",()=>{
      let disc=lobbyPlayers.find(x=>x.disconnected);
      let taken=lobbyPlayers.filter(x=>!x.disconnected).map(x=>x.seat),seat=disc?disc.seat:[0,1,2,3].find(s=>!taken.includes(s));
      if(seat===undefined){conn.send({type:"full"});setTimeout(()=>conn.close(),400);return}
-     lobbyPlayers=lobbyPlayers.filter(x=>x.seat!==seat);lobbyPlayers.push({seat,name:COLORS[seat].name+" (Online)",connId:conn.peer});if(G&&G.players[seat]){G.players[seat].type='remote';G.players[seat].name=COLORS[seat].name+' (Online)';render();setTimeout(()=>{try{conn.send(snapshot())}catch(e){}},300)}
+     lobbyPlayers=lobbyPlayers.filter(x=>x.seat!==seat);lobbyPlayers.push({seat,name:COLORS[seat].name+" (Online)",connId:conn.peer,peerId:conn.peer});online.voicePeers[seat]=conn.peer;if(voice.on)callPeer(seat,conn.peer);if(G&&G.players[seat]){G.players[seat].type='remote';G.players[seat].name=COLORS[seat].name+' (Online)';render();setTimeout(()=>{try{conn.send(snapshot())}catch(e){}},300)}
      online.conns.push(conn);
-     conn.send({type:"welcome",seat,code,diceCount:online.diceCount});
+     conn.send({type:"welcome",seat,code,diceCount:online.diceCount,players:lobbyPlayers.map(x=>({seat:x.seat,name:x.name,peerId:x.peerId}))});
      conn.on("data",d=>hostData(conn,seat,d));
      conn.on("close",()=>{online.conns=online.conns.filter(c=>c!==conn);
        if(G&&!G.over){let lp=lobbyPlayers.find(x=>x.connId===conn.peer);if(lp){lp.disconnected=true;lp.connId=null}
@@ -357,7 +358,7 @@ function joinRoom(code,quick,onFail){
  cleanupPeer();online.mode="online";online.isHost=false;online.code=code;online.quick=!!quick;
  show("lobby");$("roomCode").textContent=code;$("startOnlineBtn").classList.add("hidden");$("lobbyNote").textContent="Connecting…";$("lobbySeats").innerHTML="";
  if(typeof Peer==="undefined"){$("lobbyNote").textContent="The online library did not load.";onFail&&onFail();return}
- online.peer=new Peer();
+ online.peer=new Peer();attachVoiceCalls();
  let failed=false;
  let fail=msg=>{if(failed)return;failed=true;if(onFail)onFail();else $("lobbyNote").textContent=msg};
  online.peer.on("open",()=>{
@@ -373,9 +374,9 @@ function joinRoom(code,quick,onFail){
 function renderLobby(){
  $("lobbySeats").innerHTML=[0,1,2,3].map(p=>{
    let lp=lobbyPlayers.find(x=>x.seat===p);
-   return `<div class="seat"><span class="dot" style="background:${COLORS[p].hex}"></span><b>${lp?lp.name:COLORS[p].name+" — empty (a BOT will fill it)"}</b><span>${lp?"✅":"🤖"}</span></div>`}).join("");
+   return `<div class="seat" data-seat="${p}"><span class="dot" style="background:${COLORS[p].hex}"></span><b>${lp?lp.name:COLORS[p].name+" — empty (a BOT will fill it)"}</b><span><span class="micDot">🎤</span>${lp?"✅":"🤖"}</span></div>`}).join("");
 }
-function broadcastLobby(){online.conns.forEach(c=>{try{c.send({type:"lobby",diceCount:online.diceCount,players:lobbyPlayers.map(x=>({seat:x.seat,name:x.name}))})}catch(e){}})}
+function broadcastLobby(){online.conns.forEach(c=>{try{c.send({type:"lobby",diceCount:online.diceCount,players:lobbyPlayers.map(x=>({seat:x.seat,name:x.name,peerId:x.peerId}))})}catch(e){}})}
 function startOnline(){
  if(!online.isHost)return;
  clearTimeout(online.quickTimer);
@@ -408,9 +409,9 @@ function hostData(conn,seat,d){
 }
 function guestData(d){
  if(!d)return;
- if(d.type==="welcome"){online.mySeat=d.seat;online.diceCount=d.diceCount===2?2:1;$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode";$("lobbyNote").textContent=`You are ${COLORS[d.seat].name}. The host will start the game.`}
+ if(d.type==="welcome"){online.mySeat=d.seat;online.voicePeers={};(d.players||[]).forEach(x=>{if(x.peerId)online.voicePeers[x.seat]=x.peerId});if(voice.on)callAllPeers();online.diceCount=d.diceCount===2?2:1;$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode";$("lobbyNote").textContent=`You are ${COLORS[d.seat].name}. The host will start the game.`}
  if(d.type==="full"){$("lobbyNote").textContent="The room is full (4 players)."}
- if(d.type==="lobby"){lobbyPlayers=d.players;if(d.diceCount){online.diceCount=d.diceCount;$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode"}renderLobby()}
+ if(d.type==="lobby"){lobbyPlayers=d.players;online.voicePeers={};(d.players||[]).forEach(x=>{if(x.peerId)online.voicePeers[x.seat]=x.peerId});if(voice.on)callAllPeers();if(d.diceCount){online.diceCount=d.diceCount;$("lobbyDice").textContent=online.diceCount===2?"🎲🎲 2 Dice mode — use each number separately":"🎲 1 Dice mode"}renderLobby()}
  if(d.type==="emoji")toast(`${COLORS[d.seat].name}: ${d.emoji}`);
  if(d.type==="state"){
    let first=!G;
@@ -426,6 +427,89 @@ document.querySelectorAll("#emojis button").forEach(b=>b.onclick=()=>{
  if(online.mode==="online"){if(online.isHost){online.conns.forEach(c=>{try{c.send({type:"emoji",seat:0,emoji:e})}catch(x){}})}else sendHost({type:"emoji",emoji:e})}
 });
 
+
+/* ---------- voice chat (WebRTC via PeerJS) ---------- */
+function setVoiceStatus(m){document.querySelectorAll(".voiceStatus").forEach(e=>e.textContent=m)}
+function updateVoiceUI(){
+ document.querySelectorAll(".voiceBtn").forEach(b=>b.textContent=voice.on?"📴 Leave Voice":"🎤 Voice Chat");
+ document.querySelectorAll(".voiceMute").forEach(b=>{b.classList.toggle("hidden",!voice.on);b.textContent=voice.muted?"🎤 Unmute":"🔇 Mute"});
+ if(!voice.on)setVoiceStatus(online.mode==="online"?"Voice is off. Tap Voice Chat to talk with online players.":"Voice chat works in online rooms.");
+ else setVoiceStatus(voice.muted?"You are muted. Other players cannot hear you.":"Voice is on — you can talk now. Tap Mute any time.");
+}
+function analyserFor(key,stream){
+ try{voice.ctx=voice.ctx||new(window.AudioContext||window.webkitAudioContext)();
+  let src=voice.ctx.createMediaStreamSource(stream),an=voice.ctx.createAnalyser();an.fftSize=512;src.connect(an);voice.analysers[key]=an}catch(e){}
+}
+function speakingLoop(){
+ clearInterval(voice.timer);
+ voice.timer=setInterval(()=>{
+  Object.entries(voice.analysers).forEach(([seat,an])=>{
+   let data=new Uint8Array(an.fftSize);an.getByteTimeDomainData(data);
+   let sum=0;for(let i=0;i<data.length;i++){let v=(data[i]-128)/128;sum+=v*v}
+   let rms=Math.sqrt(sum/data.length);
+   let speaking=rms>0.045&&!(+seat===online.mySeat&&voice.muted);
+   document.querySelectorAll(`[data-seat="${seat}"]`).forEach(el=>el.classList.toggle("speaking",speaking));
+  });
+ },160);
+}
+function playRemote(seat,stream){
+ let a=voice.audios[seat];
+ if(!a){a=document.createElement("audio");a.autoplay=true;a.playsInline=true;a.style.display="none";document.body.appendChild(a);voice.audios[seat]=a}
+ a.srcObject=stream;a.play().catch(()=>setVoiceStatus("Tap Voice Chat again to allow sound."));
+ analyserFor(seat,stream);
+}
+function wireCall(call,seat){
+ if(voice.calls[seat]&&voice.calls[seat]!==call){try{call.close()}catch(e){}return}
+ voice.calls[seat]=call;
+ call.on("stream",stream=>playRemote(seat,stream));
+ call.on("close",()=>{if(voice.calls[seat]===call)delete voice.calls[seat];
+   document.querySelectorAll(`[data-seat="${seat}"]`).forEach(el=>el.classList.remove("speaking"))});
+ call.on("error",()=>{});
+}
+function callPeer(seat,peerId){
+ if(!voice.on||!voice.stream||!online.peer||seat===online.mySeat||!peerId||voice.calls[seat])return;
+ try{let call=online.peer.call(peerId,voice.stream,{metadata:{seat:online.mySeat,voice:true}});if(call)wireCall(call,seat)}catch(e){}
+}
+function callAllPeers(){Object.entries(online.voicePeers||{}).forEach(([seat,pid])=>callPeer(+seat,pid))}
+function attachVoiceCalls(){
+ if(!online.peer)return;
+ online.peer.on("call",call=>{
+  let seat=call.metadata&&typeof call.metadata.seat==="number"?call.metadata.seat:-1;
+  if(!voice.on||!voice.stream){try{call.close()}catch(e){}return}
+  try{call.answer(voice.stream)}catch(e){return}
+  if(seat>=0)wireCall(call,seat);
+ });
+}
+async function startVoice(){
+ if(online.mode!=="online"||!online.peer){toast("Join an online room first, then tap Voice Chat");return}
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){setVoiceStatus("Voice chat is not supported in this browser.");return}
+ setVoiceStatus("Asking for microphone permission…");
+ try{
+  voice.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false});
+ }catch(e){
+  setVoiceStatus(e&&e.name==="NotAllowedError"?"Microphone permission was blocked. Allow microphone in your browser settings, then tap Voice Chat again.":"Could not start the microphone. Check that no other app is using it.");
+  return;
+ }
+ voice.on=true;voice.muted=false;
+ analyserFor(online.mySeat,voice.stream);speakingLoop();callAllPeers();updateVoiceUI();
+ toast("🎤 Voice chat is on");
+}
+function stopVoice(){
+ Object.values(voice.calls).forEach(c=>{try{c.close()}catch(e){}});
+ Object.values(voice.audios).forEach(a=>{try{a.pause();a.srcObject=null;a.remove()}catch(e){}});
+ if(voice.stream)voice.stream.getTracks().forEach(t=>t.stop());
+ voice={on:false,muted:false,stream:null,calls:{},audios:{},analysers:{},timer:null,ctx:voice.ctx};
+ clearInterval(voice.timer);
+ document.querySelectorAll(".speaking").forEach(el=>el.classList.remove("speaking"));
+ updateVoiceUI();
+}
+document.querySelectorAll(".voiceBtn").forEach(b=>b.onclick=()=>voice.on?stopVoice():startVoice());
+document.querySelectorAll(".voiceMute").forEach(b=>b.onclick=()=>{
+ if(!voice.stream)return;voice.muted=!voice.muted;
+ voice.stream.getAudioTracks().forEach(t=>t.enabled=!voice.muted);updateVoiceUI();
+});
+updateVoiceUI();
+
 /* ---------- quick play discovery (best effort, no backend) ---------- */
 $("quickBtn").onclick=()=>{
  $("quickStatus").textContent="🔎 Looking for real players…";
@@ -439,6 +523,6 @@ $("quickBtn").onclick=()=>{
 
 buildBoard();renderSeatSetup();
 if(location.hash==="#game"){let pl=[0,1,2,3].map(p=>({active:true,type:p===0?"human":"bot",name:p===0?"Red (You)":COLORS[p].name+" BOT"}));newGame(pl);G.tokens=[[0,12,-1,51],[5,-1,20,-1],[30,-1,-1,8],[44,2,-1,-1]];render()}
-window.__ludo={get G(){return G},get online(){return online},createRoom,joinRoom,startOnline,doRoll,doMove,movable,selectDie,newGame,snapshot};
+window.__ludo={get G(){return G},get online(){return online},get voice(){return voice},startVoice,stopVoice,callAllPeers,createRoom,joinRoom,startOnline,doRoll,doMove,movable,selectDie,newGame,snapshot};
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=3").catch(()=>{});
 </script></body></html>
