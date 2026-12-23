@@ -43,20 +43,20 @@ a{color:#8ee7ff}footer{font-size:11px;color:#93a2dd;text-align:center}
 @media(max-height:700px){#board{width:min(96vw,46dvh)}#dice{width:60px;height:60px;font-size:38px}header img{width:32px;height:32px}}
 </style></head><body>
 <div id="app">
-<header><img src="icon.svg" alt=""><h1>Ludo DXB<small>by ÍBRÀHÎM JÀLÁLÎ · no money, just fun</small></h1><span class="pill">v1</span><button class="pill" id="soundBtn">🔊</button></header>
+<header><img src="icon.svg" alt=""><h1>Ludo DXB<small>by ÍBRÀHÎM JÀLÁLÎ · no money, just fun</small></h1><span class="pill">v2</span><button class="pill" id="soundBtn">🔊</button></header>
 
 <section id="menu" class="screen">
- <div class="card"><h2 style="margin:2px 0">▶ Quick Play</h2><p class="note">Real players mile to unke saath, warna clearly labelled <b>Bots</b> seats fill karenge. No fake humans.</p>
+ <div class="card"><h2 style="margin:2px 0">▶ Quick Play</h2><p class="note">Play with real players when they are online. Clearly labelled <b>Bots</b> fill empty seats. No fake humans.</p>
  <button class="bigbtn" id="quickBtn">⚡ QUICK PLAY ONLINE</button><p class="note" id="quickStatus"></p></div>
  <div class="card"><h2 style="margin:2px 0">👨‍👩‍👧‍👦 Online Room</h2>
   <div class="row"><button class="btn primary" id="createBtn">Create Room</button><button class="btn" id="joinShowBtn">Join Room</button></div>
   <div id="joinBox" class="hidden" style="margin-top:12px"><label>Room code</label><input id="joinCode" maxlength="6" placeholder="ABC123"><button class="bigbtn" id="joinBtn">JOIN</button></div>
-  <p class="note">Room code doston ko bhejo. Host game start karega, khali seats par Bots aa sakte hain. Kuch mobile networks par direct connection block ho sakta hai — phir same Wi‑Fi try karo.</p></div>
+  <p class="note">Send the room code to your friends. The host starts the game, and Bots can fill empty seats. Some mobile networks may block direct connections — try the same Wi-Fi if that happens.</p></div>
  <div class="card"><h2 style="margin:2px 0">📱 This Phone</h2><label>Players</label>
   <div class="seg" id="countSeg"><button data-n="2">2</button><button data-n="3">3</button><button data-n="4" class="on">4</button></div>
   <div id="seatSetup"></div><button class="bigbtn" id="localBtn">START GAME</button>
-  <p class="note">Pass-and-play doston ke saath, ya kisi seat ko Computer/Bot kar do.</p></div>
- <div class="card"><h3>How to play</h3><p class="note">🎲 6 aaye to token bahar nikalo. Dusre token par land karo to capture! ⭐ safe square hai. Pehle saare 4 tokens center home le jao. 6, capture ya token home par extra turn.</p>
+  <p class="note">Play pass-and-play with friends, or set any seat to Computer/Bot.</p></div>
+ <div class="card"><h3>How to play</h3><p class="note">🎲 Roll a 6 to move a token out. Land on another token to capture it! ⭐ is a safe square. Be first to bring all 4 tokens to the centre home. Rolling a 6, capturing, or reaching home gives an extra turn.</p>
  <p class="note"><a href="privacy.html">Privacy Policy</a> · Free game · No gambling · No real money</p></div>
 </section>
 
@@ -69,7 +69,7 @@ a{color:#8ee7ff}footer{font-size:11px;color:#93a2dd;text-align:center}
 <div id="controls"><button id="dice" aria-label="Dice">⚀</button><div id="status">Ready<small>Tap Roll</small></div><button class="btn primary" id="rollBtn">🎲 ROLL</button></div>
 <div class="emojis" id="emojis"><button>😂</button><button>👏</button><button>😮</button><button>🔥</button><button>👍</button><button>🎉</button></div>
 <div class="row" style="margin-top:7px"><button class="btn" id="menuBtn">🏠 Menu</button><button class="btn" id="restartBtn">↻ Restart</button></div></section>
-<footer>Ludo DXB v1 · Original game · Bots are labelled BOT</footer>
+<footer>Ludo DXB v2 · Original game · Bots are labelled BOT</footer>
 </div><div id="toast"></div><div id="winModal" class="modal hidden"><div class="card"><div style="font-size:64px">🏆</div><h2 id="winTitle"></h2><p class="note" id="winText"></p><button class="bigbtn" id="againBtn">PLAY AGAIN</button><button class="btn" id="winMenuBtn" style="width:100%">Menu</button></div></div>
 
 <script>
@@ -133,7 +133,7 @@ function render(){
  const pips={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
  $("dice").innerHTML=Array.from({length:9},(_,i)=>pips[G.dice||1].includes(i)?'<span class="pip"></span>':'<span></span>').join("");
  let cur=G.players[G.turn];
- $("status").innerHTML=G.over?"Game over":`${cur.name} ki turn<small>${G.phase==="roll"?"Dice roll karo":G.phase==="move"?"Chamakte token par tap karo":"…"}</small>`;
+ $("status").innerHTML=G.over?"Game over":`${cur.name}'s turn<small>${G.phase==="roll"?"Roll the dice":G.phase==="move"?"Tap a glowing token":"…"}</small>`;
  $("rollBtn").disabled=!(G.phase==="roll"&&isMyTurn()&&cur.type!=="bot");
  $("dice").disabled=$("rollBtn").disabled;
 }
@@ -172,9 +172,9 @@ function doRoll(value){
  G.dice=value||(1+Math.floor(Math.random()*6));
  snd("dice");$("dice").classList.remove("rolling");void $("dice").offsetWidth;$("dice").classList.add("rolling");
  G.sixes=G.dice===6?G.sixes+1:0;
- if(G.sixes>=3){toast("Teen 6! Turn skip 😅");G.sixes=0;G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(false),900);return}
+ if(G.sixes>=3){toast("Three 6s! Turn skipped 😅");G.sixes=0;G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(false),900);return}
  let moves=movable(G.turn);
- if(!moves.length){toast(`${G.players[G.turn].name}: ${G.dice} — koi move nahi`);G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(G.dice===6),1000);return}
+ if(!moves.length){toast(`${G.players[G.turn].name}: ${G.dice} — no move available`);G.phase="wait";render();broadcast();setTimeout(()=>nextTurn(G.dice===6),1000);return}
  G.phase="move";render();broadcast();
  if(G.players[G.turn].type==="bot")setTimeout(botMove,650);
  else if(moves.length===1&&online.mode!=="online")setTimeout(()=>{if(G&&G.phase==="move")doMove(G.turn,moves[0])},450);
@@ -189,17 +189,17 @@ function doMove(p,t){
    let gi=globalIdx(p,target);
    if(!SAFE.has(gi)){
      for(let q=0;q<4;q++){if(q===p||!G.players[q].active)continue;
-       G.tokens[q].forEach((qp,qt)=>{if(qp>=0&&qp<=50&&globalIdx(q,qp)===gi){G.tokens[q][qt]=-1;extra=true;snd("capture");toast(`💥 ${G.players[p].name} ne ${G.players[q].name} ka token capture kiya!`)}})}
+       G.tokens[q].forEach((qp,qt)=>{if(qp>=0&&qp<=50&&globalIdx(q,qp)===gi){G.tokens[q][qt]=-1;extra=true;snd("capture");toast(`💥 ${G.players[p].name} captured ${G.players[q].name}'s token!`)}})}
    }
  }
- if(target===56){extra=true;snd("home");toast(`🏠 ${G.players[p].name} ka token HOME!`)}
+ if(target===56){extra=true;snd("home");toast(`🏠 ${G.players[p].name}'s token is HOME!`)}
  G.dice=0;G.phase="wait";render();broadcast();
  // win / rank
  if(G.tokens[p].every(x=>x>=56)&&!G.ranks.includes(p)){
    G.ranks.push(p);snd("win");
    let remaining=G.players.map((pl,i)=>pl.active&&!G.ranks.includes(i)?i:-1).filter(i=>i>=0);
    if(remaining.length<=1){if(remaining.length===1)G.ranks.push(remaining[0]);G.over=true;render();broadcast();showWin();return}
-   toast(`🏆 ${G.players[p].name} finish!`);
+   toast(`🏆 ${G.players[p].name} finished!`);
  }
  setTimeout(()=>nextTurn(extra),420);
 }
@@ -237,7 +237,7 @@ $("rollBtn").onclick=()=>{
 $("dice").onclick=()=>$("rollBtn").click();
 function showWin(){
  let w=G.ranks[0];
- $("winTitle").textContent=`🏆 ${G.players[w].name} jeet gaya!`;
+ $("winTitle").textContent=`🏆 ${G.players[w].name} wins!`;
  $("winText").textContent=G.ranks.map((p,i)=>`${i+1}. ${G.players[p].name}`).join(" · ");
  $("winModal").classList.remove("hidden");snd("win");
 }
@@ -258,7 +258,7 @@ $("localBtn").onclick=()=>{
 };
 $("menuBtn").onclick=()=>{leaveOnline();show("menu")};
 $("winMenuBtn").onclick=()=>{$("winModal").classList.add("hidden");leaveOnline();show("menu")};
-$("restartBtn").onclick=()=>{if(online.mode==="online"){toast("Online restart host karega");return}if(G)newGame(G.players)};
+$("restartBtn").onclick=()=>{if(online.mode==="online"){toast("Only the host can restart an online game");return}if(G)newGame(G.players)};
 $("againBtn").onclick=()=>{$("winModal").classList.add("hidden");if(G)newGame(G.players)};
 $("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};
 
@@ -272,9 +272,9 @@ function createRoom(code,quick){
  cleanupPeer();online.mode="online";online.isHost=true;online.code=code;online.mySeat=0;online.quick=!!quick;
  lobbyPlayers=[{seat:0,name:"Red (You)",connId:null}];
  show("lobby");$("roomCode").textContent=code;$("startOnlineBtn").classList.remove("hidden");renderLobby();
- if(typeof Peer==="undefined"){$("lobbyNote").textContent="Online library load nahi hui. Internet check karo.";return}
+ if(typeof Peer==="undefined"){$("lobbyNote").textContent="The online library did not load. Check your internet connection.";return}
  online.peer=new Peer(peerId(code));
- online.peer.on("open",()=>{$("lobbyNote").textContent=quick?"Quick Play room open hai — real players ka wait, phir Bots fill honge.":"Room ready! Code doston ko bhejo."});
+ online.peer.on("open",()=>{$("lobbyNote").textContent=quick?"Quick Play room is open — waiting for real players, then Bots will fill empty seats.":"Room ready! Send the code to your friends."});
  online.peer.on("connection",conn=>{
    conn.on("open",()=>{
      let disc=lobbyPlayers.find(x=>x.disconnected);
@@ -287,35 +287,35 @@ function createRoom(code,quick){
      conn.on("close",()=>{online.conns=online.conns.filter(c=>c!==conn);
        if(G&&!G.over){let lp=lobbyPlayers.find(x=>x.connId===conn.peer);if(lp){lp.disconnected=true;lp.connId=null}
          if(G.players[seat]){G.players[seat].type='bot';G.players[seat].name=COLORS[seat].name+' BOT (disconnected)';render();broadcast();maybeBot();if(G.phase==='move'&&G.turn===seat)setTimeout(botMove,600)}
-         toast("Player disconnect — BOT uski jagah khelega, wapas join kar sakta hai")}
-       else{lobbyPlayers=lobbyPlayers.filter(x=>x.connId!==conn.peer);renderLobby();broadcastLobby();toast("Ek player chala gaya")}});
-     renderLobby();broadcastLobby();toast("🎉 Player join ho gaya!");
+         toast("Player disconnected — a BOT will play their seat. They can rejoin.")}
+       else{lobbyPlayers=lobbyPlayers.filter(x=>x.connId!==conn.peer);renderLobby();broadcastLobby();toast("A player left")}});
+     renderLobby();broadcastLobby();toast("🎉 A player joined!");
    });
  });
- online.peer.on("error",e=>{if(online.quick&&e.type==="unavailable-id"){let n=parseInt(code.replace("QUICK",""))||1;if(n<5){createRoom("QUICK"+(n+1),true);return}}$("lobbyNote").textContent="Connection error: "+e.type+". Dusra code try karo."});
+ online.peer.on("error",e=>{if(online.quick&&e.type==="unavailable-id"){let n=parseInt(code.replace("QUICK",""))||1;if(n<5){createRoom("QUICK"+(n+1),true);return}}$("lobbyNote").textContent="Connection error: "+e.type+". Try another code."});
  if(quick)online.quickTimer=setTimeout(()=>{if(online.isHost&&online.mode==="online"&&$("lobby").classList.contains("hidden")===false)startOnline()},10000);
 }
 function joinRoom(code,quick,onFail){
  cleanupPeer();online.mode="online";online.isHost=false;online.code=code;online.quick=!!quick;
  show("lobby");$("roomCode").textContent=code;$("startOnlineBtn").classList.add("hidden");$("lobbyNote").textContent="Connecting…";$("lobbySeats").innerHTML="";
- if(typeof Peer==="undefined"){$("lobbyNote").textContent="Online library load nahi hui.";onFail&&onFail();return}
+ if(typeof Peer==="undefined"){$("lobbyNote").textContent="The online library did not load.";onFail&&onFail();return}
  online.peer=new Peer();
  let failed=false;
  let fail=msg=>{if(failed)return;failed=true;if(onFail)onFail();else $("lobbyNote").textContent=msg};
  online.peer.on("open",()=>{
    let conn=online.peer.connect(peerId(code),{reliable:true});online.hostConn=conn;
-   let to=setTimeout(()=>fail("Room nahi mila. Code check karo, host online hai?"),quick?4500:12000);
-   conn.on("open",()=>{clearTimeout(to);$("lobbyNote").textContent="Connected! Host ke start ka wait karo."});
+   let to=setTimeout(()=>fail("Room not found. Check the code — is the host online?"),quick?4500:12000);
+   conn.on("open",()=>{clearTimeout(to);$("lobbyNote").textContent="Connected! Waiting for the host to start."});
    conn.on("data",d=>{clearTimeout(to);guestData(d)});
-   conn.on("close",()=>{if(!failed)toast("Host se connection band ho gaya")});
-   conn.on("error",()=>fail("Connection fail. Network/NAT block ho sakta hai."));
+   conn.on("close",()=>{if(!failed)toast("Connection to the host was lost")});
+   conn.on("error",()=>fail("Connection failed. Your network may be blocking it (NAT)."));
  });
  online.peer.on("error",e=>fail("Connection error: "+e.type));
 }
 function renderLobby(){
  $("lobbySeats").innerHTML=[0,1,2,3].map(p=>{
    let lp=lobbyPlayers.find(x=>x.seat===p);
-   return `<div class="seat"><span class="dot" style="background:${COLORS[p].hex}"></span><b>${lp?lp.name:COLORS[p].name+" — khali (BOT fill karega)"}</b><span>${lp?"✅":"🤖"}</span></div>`}).join("");
+   return `<div class="seat"><span class="dot" style="background:${COLORS[p].hex}"></span><b>${lp?lp.name:COLORS[p].name+" — empty (a BOT will fill it)"}</b><span>${lp?"✅":"🤖"}</span></div>`}).join("");
 }
 function broadcastLobby(){online.conns.forEach(c=>{try{c.send({type:"lobby",players:lobbyPlayers.map(x=>({seat:x.seat,name:x.name}))})}catch(e){}})}
 function startOnline(){
@@ -331,11 +331,11 @@ function startOnline(){
 $("startOnlineBtn").onclick=startOnline;
 $("createBtn").onclick=()=>createRoom(makeCode(),false);
 $("joinShowBtn").onclick=()=>$("joinBox").classList.toggle("hidden");
-$("joinBtn").onclick=()=>{let c=$("joinCode").value.trim().toUpperCase();if(c.length<4){toast("Sahi room code likho");return}joinRoom(c,false)};
+$("joinBtn").onclick=()=>{let c=$("joinCode").value.trim().toUpperCase();if(c.length<4){toast("Enter a valid room code");return}joinRoom(c,false)};
 $("leaveLobbyBtn").onclick=()=>{leaveOnline();show("menu")};
 $("shareBtn").onclick=async()=>{
- let text=`Ludo DXB khelo mere saath! Room code: ${online.code}`;
- try{if(navigator.share)await navigator.share({title:"Ludo DXB",text});else{await navigator.clipboard.writeText(text);toast("Code copy ho gaya 📋")}}catch(e){}
+ let text=`Play Ludo DXB with me! Room code: ${online.code}`;
+ try{if(navigator.share)await navigator.share({title:"Ludo DXB",text});else{await navigator.clipboard.writeText(text);toast("Code copied 📋")}}catch(e){}
 };
 function snapshot(){return{type:"state",tokens:G.tokens,turn:G.turn,dice:G.dice,phase:G.phase,ranks:G.ranks,over:G.over,
  players:G.players.map(p=>({active:p.active,type:p.type,name:p.name}))}}
@@ -350,8 +350,8 @@ function hostData(conn,seat,d){
 }
 function guestData(d){
  if(!d)return;
- if(d.type==="welcome"){online.mySeat=d.seat;$("lobbyNote").textContent=`Tum ${COLORS[d.seat].name} ho. Host start karega.`}
- if(d.type==="full"){$("lobbyNote").textContent="Room full hai (4 players)."}
+ if(d.type==="welcome"){online.mySeat=d.seat;$("lobbyNote").textContent=`You are ${COLORS[d.seat].name}. The host will start the game.`}
+ if(d.type==="full"){$("lobbyNote").textContent="The room is full (4 players)."}
  if(d.type==="lobby"){lobbyPlayers=d.players;renderLobby()}
  if(d.type==="emoji")toast(`${COLORS[d.seat].name}: ${d.emoji}`);
  if(d.type==="state"){
@@ -370,10 +370,10 @@ document.querySelectorAll("#emojis button").forEach(b=>b.onclick=()=>{
 
 /* ---------- quick play discovery (best effort, no backend) ---------- */
 $("quickBtn").onclick=()=>{
- $("quickStatus").textContent="🔎 Real players dhoond raha hoon…";
+ $("quickStatus").textContent="🔎 Looking for real players…";
  let slots=["QUICK1","QUICK2","QUICK3","QUICK4","QUICK5"],i=0;
  let tryNext=()=>{
-   if(i>=slots.length){$("quickStatus").textContent="Koi waiting room nahi mila — tum host ho, Bots fill karenge.";createRoom(slots[0],true);return}
+   if(i>=slots.length){$("quickStatus").textContent="No waiting room found — you are the host, and Bots will fill empty seats.";createRoom(slots[0],true);return}
    joinRoom(slots[i],true,()=>{i++;tryNext()});
  };
  tryNext();
@@ -382,5 +382,5 @@ $("quickBtn").onclick=()=>{
 buildBoard();renderSeatSetup();
 if(location.hash==="#game"){let pl=[0,1,2,3].map(p=>({active:true,type:p===0?"human":"bot",name:p===0?"Red (You)":COLORS[p].name+" BOT"}));newGame(pl);G.tokens=[[0,12,-1,51],[5,-1,20,-1],[30,-1,-1,8],[44,2,-1,-1]];render()}
 window.__ludo={get G(){return G},get online(){return online},createRoom,joinRoom,startOnline,doRoll,doMove};
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=1").catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js?v=2").catch(()=>{});
 </script></body></html>
